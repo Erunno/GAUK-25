@@ -1,0 +1,9 @@
+\section*{Risk identification}
+
+Many risks can negatively impact the quality of our results. One such risk is that the developed infrastructure would either not offer the necessary primitives to develop a certain algorithm or that expressing the algorithm via the offered primitives would hinder its performance due to abstraction overhead. To mitigate this risk, the first phase of the project will prepare a representative set of algorithms and a dataset for experiments necessary to assess the infrastructure.
+
+Another risk lies in the usability of modern autotuning methods in the developed infrastructure. The risk can be mitigated by implementing the autotuning capabilities in external modules with a well-defined and sufficiently general API. During the development of the infrastructure, we will use popular autotuning frameworks such as Opentuner~\cite{ansel2014opentuner} and ATF~\cite{rasch2018atf}, and later, we will add support for more specific methods developed in this project.
+
+For both cases, the available primitives for algorithm development and the support for interoperability with modern autotuning methods, there is the risk that the developed infrastructure will not be extensible enough to support newly developed methods. It is nearly impossible to mitigate this risk fully. However, sufficient extensibility will be ensured by focusing on the infrastructure's modularity and by including some more complicated algorithms from various domains into the developed test suite to ensure the offered primitives are general enough.
+
+Since the project aims to develop an infrastructure that would simplify the development and tuning of algorithms in high-performance computing and offer an out-of-the-box solution for users to automatically tune the algorithms for their specific platform, it is necessary to evaluate the development of the infrastructure through user studies assessing its usability.

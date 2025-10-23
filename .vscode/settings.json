@@ -1,0 +1,13 @@
+{
+    "latex-workshop.latex.outDir": "../out",
+    "latex-workshop.synctex.afterBuild.enabled": true,
+    "latex-workshop.view.pdf.viewer": "tab",
+    "files.associations": {
+        ".tex": "texfiles"
+    },
+    "github.copilot.enable": {
+        "*": true,
+        // ...
+        "texfiles": false,
+    }
+}
