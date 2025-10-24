@@ -1,3 +1,43 @@
 \section{Current State of Knowledge}
 
-We know fuck all.
+\textbf{Stencil computations} are a fundamental class of algorithms used widely in high-performance computing (HPC) and scientific simulation. Their applications are diverse, ranging from image processing (e.g., blur and edge-detection filters) to complex physical simulations, such as computational fluid dynamics, weather forecasting, and solving partial differential equations.
+
+A \textbf{Cellular Automaton (CA)} is a specific and important type of stencil computation. CAs are discrete computational models composed of a grid of cells, where each cell exists in one of a finite number of states. The entire grid evolves in synchronous time steps, with the new state of each cell determined by a simple local rule based on the current states of its neighbors. Despite their simple rules, CAs can model highly complex and emergent phenomena. They have proven invaluable in modeling systems in biology, physics, and environmental science, with well-known examples including Conway's Game of Life, the Forest-Fire model, Wireworld, and excitable media like the Greenberg-Hastings model.
+
+\medskip\hrule\medskip
+
+\subsection*{The Challenge of Stencil Optimization}
+
+Given their utility, significant research has focused on optimizing stencil and CA performance. With the advent of general-purpose graphics processing units (GPGPUs), these simulations were prime candidates for porting to massively parallel architectures. Their "embarrassingly parallel" nature, where the computation for each cell in a time step can (in principle) be performed independently, makes them a perfect fit for the GPU's many-core design.
+
+However, this theoretical fit is complicated by a critical bottleneck: memory bandwidth. Stencil kernels are typically simple, performing only a few arithmetic or logical operations per cell. Conversely, they read data from multiple neighbors, meaning their \textbf{arithmetic intensity} (operations per byte of memory) is very low. This makes them classic \textbf{memory-bound} problems. This issue is exacerbated by modern hardware trends, where the performance of compute ALUs is increasing faster than memory throughput, widening the "memory wall" gap.
+
+The primary strategy to mitigate this bottleneck is to maximize \textbf{data reuse}—ensuring that data loaded from main memory into fast, on-chip caches is used as many times as possible.
+\begin{itemize}
+    \item \textbf{Spatial Blocking (Tiling):} The grid is divided into small tiles that fit into cache. To compute a tile, a "halo" or "ghost zone" of data from neighboring tiles must also be loaded.
+    \item \textbf{Temporal Blocking:} This technique extends spatial blocking by computing multiple time steps for a single tile before moving to the next. This increases temporal locality, as intermediate results are kept in cache. Naïve implementations trade redundant computations (re-computing parts of the halo) for this locality. More advanced \textbf{space-time tiling} (polyhedral) methods can eliminate this redundancy but are notoriously difficult to implement correctly.
+    \item \textbf{Frameworks:} Due to this complexity, several frameworks have been developed to automate these optimizations, such as Halide, ExaStencils, GridTools, and AN5D.
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{Cellular Automata: A Unique Optimization Opportunity}
+
+While CAs benefit from the general stencil optimizations above, their discrete nature opens a new, often more impactful, avenue for optimization: \textbf{state encoding}. Most CAs use only a few states (e.g., 2 for Game of Life, 4 for Forest Fire). Storing these in standard 32-bit integers is extremely wasteful. \textbf{Bit-packing}—using the minimum bit width for each state—can reduce memory traffic by an order of magnitude.
+
+However, research in this domain has been sparse and highly specialized. The most famous example is for Conway's Game of Life, where SOTA implementations (e.g., Fujita et al.) pack 64 cells into a single 64-bit word and perform the entire update using complex bitwise operations that simulate a full adder. Other works, like Cagigas et al., have explored cell packing for other CAs, but these techniques are often suboptimal or not generalizable.
+
+\subsection*{Our Prior Research: The Cellato Framework}
+
+In our prior research, we introduced \textbf{Cellato}, a C++ domain-specific language (DSL) that uses template meta-programming to define and execute CAs. Cellato's key innovation is its modular architecture, which completely \textbf{decouples the Algorithm (the rules) from the memory Layout and the Traverser (the execution strategy)}. This provides zero-overhead abstractions, allowing a user to write a CA rule \emph{once} and have the framework automatically compile efficient kernels for various advanced memory layouts.
+
+We demonstrated this by implementing three distinct layouts:
+\begin{enumerate}
+    \item \textbf{Standard:} A baseline one-word-per-cell array.
+    \item \textbf{Bit-Packed Array:} A dense array of bits where each cell occupies only its required bit width (e.g., 2 bits for Forest Fire).
+    \item \textbf{Bit-Planes:} A "structure-of-arrays" layout where a cell's state is split across multiple bit-arrays (or "planes"). This layout is designed to maximize SIMD utilization via bitwise logical operations.
+\end{enumerate}
+
+In subsequent, as-yet-unpublished work, we extended this concept to \textbf{"bit vectorization."} Taking inspiration from Fujita's work on Game of Life, we successfully generalized this bit-parallel update strategy to a wide range of other CAs (ten distinct models). This new technique allows the update of dozens of cells simultaneously within a single processor word, yielding performance improvements of up to \textbf{two orders of magnitude} over simple, parallel GPU implementations.
+
+Despite this significant progress, the domain of bit-level CA optimization is far from solved. Our work with bit vectorization, while promising, represents an initial exploration. A systematic framework for generating, optimizing, and applying these complex, bit-parallel algorithms to \emph{any} cellular automaton does not yet exist. The potential performance gains are enormous, but the challenge of generalizing these highly-specialized "bit-magic" techniques remains a major open problem in the field.
