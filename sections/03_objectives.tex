@@ -1,21 +1,17 @@
 \section{Project Objectives}
 
-The main objective of this project is to research novel optimization techniques in the field of stencil computations, with a specific focus on, but not limitation to, Cellular Automata (CA). As described in the previous section, most research has focused on either very general stencil optimizations or highly specific, non-generalizable optimizations for a single CA (like Game of Life). We have already begun to bridge this "middle ground" with our \emph{Cellato} framework. However, significant work remains. Our project is guided by the following key research questions:
+The primary objective of this project is to develop and systematically evaluate novel optimization techniques for stencil-based algorithms, specifically targeting massively parallel architectures like Graphics Processing Units (GPUs). We have defined the following four core objectives:
 
-\begin{enumerate}
-    \item How can well-known techniques from general stencil computation be effectively applied to CAs, and how well will they compose with our \emph{bit-vectorization} technique?
-    \item Can our optimization approach be combined with other automated frameworks, such as Halide or AN5D, to achieve even greater performance for CAs?
-    \item Can we generalize the lessons learned from the highly-optimized CA domain to:
-    \begin{enumerate}
-        \item Improve existing techniques in the field of general stencils?
-        \item Extend the \emph{bit-vectorization} concept beyond the realm of CAs and stencils entirely?
-    \end{enumerate}
-\end{enumerate}
+\begin{description}
+    \item[O1: Optimizing Memory Throughput.]
+    Stencil kernels typically execute simple functions, which makes the computation heavily \emph{memory-bound}. The processor is forced to stall, waiting for data to be loaded from comparatively slow off-chip memory. While established techniques like temporal tiling address this by improving data locality, this remains a challenging open problem, especially for the discrete-state nature of Cellular Automata. This objective will therefore focus on developing novel data layouts, data representations, and memory access patterns designed to fundamentally reduce this data-transfer bottleneck.
 
-First, we will investigate the effects of well-known stencil techniques (such as spatial and temporal blocking) on CAs. A key goal is to devise an efficient method to integrate these approaches with our \emph{bit-vectorization} technique. Based on these results, we hope to gather important performance data that will serve other researchers, providing an insightful case study of how these different optimization layers interact.
+    \item[O2: Minimizing Instruction Count and Latency.]
+    While stencils are primarily memory-bound, successfully optimizing memory (O1) shifts the bottleneck to the arithmetic intensity of the kernel itself. This objective is to reduce the raw instruction count and latency required to compute a cell's next state. This will involve leveraging specialized hardware instructions, such as \emph{Fused Multiply-Add} (\texttt{FMA}) operations or the \texttt{\_\_popc()} instruction, to perform complex logic within a single instruction. A complementary strategy will be to employ vectorization (SIMD), performing a single operation on multiple data elements simultaneously, thereby amortizing instruction overhead and improving the operations-per-cell ratio.
 
-Second, we will distill the lessons learned from this investigation to determine if the specific, highly-tuned techniques we developed for CAs are more general and can be applied back to improve general stencil computations.
+    \item[O3: Developing Adaptive Computation Methods.] 
+    Many physical simulations, such as fluid dynamics, feature regions of high activity (e.g., vortices) and regions of relative stability (e.g., laminar flow). Computing stable regions with the same frequency and precision as active regions is a significant waste of resources. This objective is to generalize our preliminary work on adaptive CAs. We will explore two strategies: (1) \textbf{Spatially adaptive computation}, where stable regions are identified and either skipped or updated less frequently. (2) \textbf{Adaptive time-stepping}, where relatively stable areas of the grid are advanced with a larger time-step, while active areas use a smaller, high-precision time-step, thus preserving overall accuracy while dramatically reducing computational load.
 
-Next, we will take this generalization a step further and peek beyond stencils. We will investigate other discrete simulations, such as wave function collapse, to see if our grid representations and \emph{bit-vectorization} method can be used in these domains. We believe this has great potential for speeding up a new class of algorithms, potentially saving significant time and electrical energy.
-
-Lastly, we will continue to develop our \emph{Cellato} framework, integrating all the techniques developed during this project. The final goal is to make it a robust, open-source tool for researchers across all scientific domains, allowing them to leverage these complex optimizations easily.
+    \item[O4: Encapsulation into a High-Level, Usable Framework.] 
+    Advanced optimizations are of little use to the scientific community if they are not accessible. A physicist or computational biologist should not need to become a GPU-programming expert to benefit from our work. Therefore, the final objective is to encapsulate these novel optimizations (O1--O3) into a high-level, usable software package. This may take the form of extending our \textbf{Cellato} prototype or developing a new, specialized C++ library for general-purpose stencils. The ultimate goal is to provide a robust framework that abstracts the immense hardware complexity, allowing domain experts to define their scientific models at a high level while automatically accessing the transformative performance gains developed in this project.
+\end{description}
