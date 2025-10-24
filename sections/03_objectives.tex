@@ -1,3 +1,21 @@
 \section{Project Objectives}
 
-We gonna do basically nothing.
+The main objective of this project is to research novel optimization techniques in the field of stencil computations, with a specific focus on, but not limitation to, Cellular Automata (CA). As described in the previous section, most research has focused on either very general stencil optimizations or highly specific, non-generalizable optimizations for a single CA (like Game of Life). We have already begun to bridge this "middle ground" with our \emph{Cellato} framework. However, significant work remains. Our project is guided by the following key research questions:
+
+\begin{enumerate}
+    \item How can well-known techniques from general stencil computation be effectively applied to CAs, and how well will they compose with our \emph{bit-vectorization} technique?
+    \item Can our optimization approach be combined with other automated frameworks, such as Halide or AN5D, to achieve even greater performance for CAs?
+    \item Can we generalize the lessons learned from the highly-optimized CA domain to:
+    \begin{enumerate}
+        \item Improve existing techniques in the field of general stencils?
+        \item Extend the \emph{bit-vectorization} concept beyond the realm of CAs and stencils entirely?
+    \end{enumerate}
+\end{enumerate}
+
+First, we will investigate the effects of well-known stencil techniques (such as spatial and temporal blocking) on CAs. A key goal is to devise an efficient method to integrate these approaches with our \emph{bit-vectorization} technique. Based on these results, we hope to gather important performance data that will serve other researchers, providing an insightful case study of how these different optimization layers interact.
+
+Second, we will distill the lessons learned from this investigation to determine if the specific, highly-tuned techniques we developed for CAs are more general and can be applied back to improve general stencil computations.
+
+Next, we will take this generalization a step further and peek beyond stencils. We will investigate other discrete simulations, such as wave function collapse, to see if our grid representations and \emph{bit-vectorization} method can be used in these domains. We believe this has great potential for speeding up a new class of algorithms, potentially saving significant time and electrical energy.
+
+Lastly, we will continue to develop our \emph{Cellato} framework, integrating all the techniques developed during this project. The final goal is to make it a robust, open-source tool for researchers across all scientific domains, allowing them to leverage these complex optimizations easily.
